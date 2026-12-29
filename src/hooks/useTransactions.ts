@@ -1,22 +1,29 @@
 import { useEffect, useMemo, useState } from 'react';
 import { debounce } from '../lib/debounce';
-import type { Transaction } from '../types';
+import type { Transaction, TransactionStatus, TransactionType } from '../types';
 
 export interface UseTransactions {
   /** The full account, unfiltered. */
   transactions: Transaction[];
-  /** The rows that match the current search query. */
+  /** Rows matching description AND status AND type, in source order. */
   results: Transaction[];
   /** Current value of the search box. */
   query: string;
   /** Update the search query. */
   onSearch: (value: string) => void;
+  /** Null means all values. Status and type changes apply immediately. */
+  status: TransactionStatus | null;
+  type: TransactionType | null;
+  setStatus: (value: TransactionStatus | null) => void;
+  setType: (value: TransactionType | null) => void;
+  /** Reset all criteria immediately, cancelling any queued search. */
+  clearAll: () => void;
   loading: boolean;
   error: string | null;
 }
 
 /**
- * Owns the account's transactions and the description search.
+ * Owns the account's transactions and combined search/filter criteria.
  *
  * Searching is debounced so we don't re-filter on every keystroke.
  */
@@ -24,6 +31,8 @@ export function useTransactions(): UseTransactions {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [query, setQuery] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [status, setStatus] = useState<TransactionStatus | null>(null);
+  const [type, setType] = useState<TransactionType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,13 +66,15 @@ export function useTransactions(): UseTransactions {
     [],
   );
 
+  useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
+
   const results = useMemo(
-    () => searchTerm
-      ? transactions.filter((t) =>
-          t.description.toLowerCase().includes(searchTerm),
-        )
-      : transactions,
-    [transactions, searchTerm],
+    () => transactions.filter((transaction) =>
+      (!searchTerm || transaction.description.toLowerCase().includes(searchTerm)) &&
+      (status === null || transaction.status === status) &&
+      (type === null || transaction.type === type),
+    ),
+    [transactions, searchTerm, status, type],
   );
 
   const onSearch = (value: string) => {
@@ -71,5 +82,17 @@ export function useTransactions(): UseTransactions {
     debouncedSearch(value);
   };
 
-  return { transactions, results, query, onSearch, loading, error };
+  const clearAll = () => {
+    debouncedSearch.cancel();
+    setQuery('');
+    setSearchTerm('');
+    setStatus(null);
+    setType(null);
+  };
+
+  return {
+    transactions, results, query, onSearch,
+    status, type, setStatus, setType, clearAll,
+    loading, error,
+  };
 }

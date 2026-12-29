@@ -68,7 +68,10 @@ module.exports = function transactionsHarness() {
   render();
   return {
     get view() { return view; },
+    get pendingTimers() { return timers.size; },
     search(value) { view.onSearch(value); render(); },
+    act(callback) { callback(view); render(); },
+    unmount() { cells.forEach((cell) => cell?.cleanup?.()); },
     advance(milliseconds) {
       const end = now + milliseconds;
       while (true) {

@@ -9,6 +9,7 @@ function render(state) {
     './hooks/useTransactions': {
       useTransactions: () => ({
         transactions: [], results: [], query: '', onSearch() {},
+        status: null, type: null, setStatus() {}, setType() {}, clearAll() {},
         loading: false, error: null, ...state,
       }),
     },

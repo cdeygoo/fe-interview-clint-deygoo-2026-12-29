@@ -5,12 +5,20 @@
 export function debounce<Args extends unknown[]>(
   fn: (...args: Args) => void,
   delayMs: number,
-): (...args: Args) => void {
+): ((...args: Args) => void) & { cancel: () => void } {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  return (...args: Args) => {
+  const cancel = () => {
     if (timer !== undefined) {
       clearTimeout(timer);
+      timer = undefined;
     }
-    timer = setTimeout(() => fn(...args), delayMs);
   };
+  const debounced = (...args: Args) => {
+    cancel();
+    timer = setTimeout(() => {
+      timer = undefined;
+      fn(...args);
+    }, delayMs);
+  };
+  return Object.assign(debounced, { cancel });
 }

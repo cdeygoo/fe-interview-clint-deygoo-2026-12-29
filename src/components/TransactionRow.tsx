@@ -26,22 +26,18 @@ export function TransactionRow({
     <tr
       className={isSelected ? 'txn-row txn-row--selected' : 'txn-row'}
       onClick={() => onSelect(transaction)}
-      tabIndex={0}
-      role="button"
-      aria-pressed={isSelected}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onSelect(transaction);
-        }
-      }}
     >
-      <td className="txn-description">{transaction.description}</td>
+      <td className="txn-description">
+        <button type="button" className="txn-select" aria-pressed={isSelected}>
+          {transaction.description}
+        </button>
+      </td>
       <td>
         <span className={`badge badge--${transaction.status}`}>
           {transaction.status}
         </span>
       </td>
+      <td className="txn-type">{transaction.type}</td>
       <td className="txn-date">{formatDate(transaction.createdAt)}</td>
       <td
         className={
