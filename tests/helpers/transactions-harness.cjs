@@ -64,7 +64,10 @@ module.exports = function transactionsHarness() {
   render();
   return {
     get view() { return view; },
+    get pendingTimers() { return timers.size; },
     search(value) { view.onSearch(value); render(); },
+    act(callback) { callback(view); render(); },
+    unmount() { cells.forEach((cell) => cell?.cleanup?.()); },
     advance(milliseconds) {
       const end = now + milliseconds;
       while (true) {
@@ -79,8 +82,13 @@ module.exports = function transactionsHarness() {
       now = end;
     },
     async loaded(rows) {
-      resolveFetch({ json: () => Promise.resolve(rows) });
+      resolveFetch({ ok: true, json: () => Promise.resolve(rows) });
       // Drain the hook's fetch -> json -> state promise chain.
+      for (let i = 0; i < 8; i++) await Promise.resolve();
+      render();
+    },
+    async failed() {
+      resolveFetch({ ok: false });
       for (let i = 0; i < 8; i++) await Promise.resolve();
       render();
     },
