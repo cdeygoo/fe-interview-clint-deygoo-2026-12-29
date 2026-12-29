@@ -96,6 +96,42 @@ packages. They assert actual counts, signed amounts, stable row identities,
 keyboard access, reset behavior, narrow-screen layout, loading/empty/error states,
 and zero console errors or uncaught exceptions.
 
+### Managing transactions
+
+This demo supports direct record management for an internal operator. Use **Add
+transaction** in the header, or select a row and use **Edit** or **Delete** in its
+detail panel. Create and edit share a form; deletion confirms the description and
+signed amount. Cancel or Escape discards the form without changing the account.
+
+Changes are held in React memory for the current page and reset on reload. The
+seed API is read-only; this feature does not execute payments or persist financial
+records. A production ledger would need separate adjustment/reversal workflows,
+authorization, and change history before permitting financial corrections.
+
+Amounts are positive USD decimals with at most two fractional digits and an
+explicit debit/credit direction. Zero, negative text, currency symbols, grouping
+commas, partial numbers, and amounts outside safe integer cents are rejected.
+Dates are entered in the operator's local time and stored as ISO timestamps.
+Editing another field preserves the original timestamp, including seconds.
+IDs are generated on creation and stay stable through edits. Rows remain newest
+first after creation or date changes.
+
+Search, status, and type stay selected after every mutation. A saved record that
+does not match is acknowledged with a **Show all transactions** action; criteria
+are never silently cleared. Saving applies any queued search immediately. Counts
+and account-wide summary cards derive from the same transaction collection. A
+filtered-out or deleted selected row closes its detail panel.
+
+Acceptance example: add a $25 pending debit to the seed account. The balance
+stays $642.39 and pending authorizations become $99.84. Change its status to
+posted: the balance becomes $617.39 and pending authorizations return to $74.84.
+Delete that posted record: the original $642.39 / $74.84 totals return.
+
+Run `node --test tests/*.test.cjs` for all regression tests. Browser coverage for
+management, cancellation, filtering, ordering, empty accounts, focus, responsive
+forms, and reload behavior is in `tests/transactions-management.playwright.js`;
+run it through Playwright MCP on the dev server as described above.
+
 ### Transaction fields
 
 Each transaction (`src/types.ts`):

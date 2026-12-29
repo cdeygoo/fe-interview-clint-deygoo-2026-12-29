@@ -19,6 +19,7 @@ module.exports = function transactionsHarness() {
       const index = cursor++;
       if (!(index in cells)) cells[index] = initial;
       return [cells[index], (value) => {
+        if (typeof value === 'function') value = value(cells[index]);
         if (!Object.is(value, cells[index])) {
           cells[index] = value;
           dirty = true;

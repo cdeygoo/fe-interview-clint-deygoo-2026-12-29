@@ -1,7 +1,5 @@
 import type { TransactionStatus, TransactionType } from '../types';
-
-const statuses: readonly TransactionStatus[] = ['pending', 'posted', 'declined'];
-const types: readonly TransactionType[] = ['purchase', 'refund', 'transfer', 'fee', 'interest'];
+import { statuses, types } from '../lib/transactions';
 
 interface TransactionFiltersProps {
   status: TransactionStatus | null;

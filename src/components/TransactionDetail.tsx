@@ -4,6 +4,8 @@ import type { Transaction } from '../types';
 interface TransactionDetailProps {
   transaction: Transaction;
   onClose: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
 }
 
 function formatDateTime(iso: string): string {
@@ -16,6 +18,8 @@ function formatDateTime(iso: string): string {
 export function TransactionDetail({
   transaction,
   onClose,
+  onEdit,
+  onDelete,
 }: TransactionDetailProps) {
   return (
     <aside className="txn-detail" aria-label="Transaction detail">
@@ -51,6 +55,10 @@ export function TransactionDetail({
         <dt>ID</dt>
         <dd className="txn-detail-id">{transaction.id}</dd>
       </dl>
+      <div className="transaction-actions">
+        <button type="button" className="clear-button" onClick={onEdit}>Edit</button>
+        <button type="button" className="danger-button" onClick={onDelete}>Delete</button>
+      </div>
     </aside>
   );
 }

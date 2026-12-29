@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { debounce } from '../lib/debounce';
+import { matchesTransaction, newestFirst, type TransactionFields } from '../lib/transactions';
 import type { Transaction, TransactionStatus, TransactionType } from '../types';
 
 export interface UseTransactions {
@@ -18,6 +19,9 @@ export interface UseTransactions {
   setType: (value: TransactionType | null) => void;
   /** Reset all criteria immediately, cancelling any queued search. */
   clearAll: () => void;
+  createTransaction: (fields: TransactionFields) => string;
+  updateTransaction: (id: string, fields: TransactionFields) => void;
+  deleteTransaction: (id: string) => void;
   loading: boolean;
   error: string | null;
 }
@@ -69,11 +73,7 @@ export function useTransactions(): UseTransactions {
   useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
 
   const results = useMemo(
-    () => transactions.filter((transaction) =>
-      (!searchTerm || transaction.description.toLowerCase().includes(searchTerm)) &&
-      (status === null || transaction.status === status) &&
-      (type === null || transaction.type === type),
-    ),
+    () => transactions.filter((transaction) => matchesTransaction(transaction, searchTerm, status, type)),
     [transactions, searchTerm, status, type],
   );
 
@@ -90,9 +90,31 @@ export function useTransactions(): UseTransactions {
     setType(null);
   };
 
+  const createTransaction = (fields: TransactionFields) => {
+    debouncedSearch.cancel();
+    setSearchTerm(query.trim().toLowerCase());
+    const id = `txn_${crypto.randomUUID()}`;
+    setTransactions((current) => newestFirst([...current, { ...fields, id }]));
+    return id;
+  };
+
+  const updateTransaction = (id: string, fields: TransactionFields) => {
+    debouncedSearch.cancel();
+    setSearchTerm(query.trim().toLowerCase());
+    setTransactions((current) => newestFirst(current.map((transaction) =>
+      transaction.id === id ? { ...fields, id } : transaction)));
+  };
+
+  const deleteTransaction = (id: string) => {
+    debouncedSearch.cancel();
+    setSearchTerm(query.trim().toLowerCase());
+    setTransactions((current) => current.filter((transaction) => transaction.id !== id));
+  };
+
   return {
     transactions, results, query, onSearch,
     status, type, setStatus, setType, clearAll,
+    createTransaction, updateTransaction, deleteTransaction,
     loading, error,
   };
 }
