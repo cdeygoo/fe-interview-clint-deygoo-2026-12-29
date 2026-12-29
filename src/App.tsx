@@ -53,7 +53,7 @@ export default function App() {
   const hiddenNotice = notice?.transaction && !matchesTransaction(notice.transaction, query, status, type);
 
   return (
-    <div className="app">
+    <div className="app" aria-busy={loading}>
       <header className="app-header">
         <div>
           <h1>Account Transactions</h1>
@@ -101,7 +101,18 @@ export default function App() {
         </div>}
       </div>
 
-      {error && <p className="empty-state" role="alert">{error}</p>}
+      {error && (
+        <div className="empty-state" role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            className="close-button"
+            onClick={() => window.location.reload()}
+          >
+            Reload
+          </button>
+        </div>
+      )}
 
       {!loading && !error && (
         <div className="content">
