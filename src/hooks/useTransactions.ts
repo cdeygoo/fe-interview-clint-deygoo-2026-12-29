@@ -11,6 +11,8 @@ export interface UseTransactions {
   query: string;
   /** Update the search query. */
   onSearch: (value: string) => void;
+  loading: boolean;
+  error: string | null;
 }
 
 /**
@@ -22,14 +24,25 @@ export function useTransactions(): UseTransactions {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [query, setQuery] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     fetch('/api/transactions')
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error('Transaction request failed');
+        return res.json();
+      })
       .then((data: Transaction[]) => {
         if (!active) return;
         setTransactions(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setError('Unable to load transactions. Please reload to try again.');
+        setLoading(false);
       });
     return () => {
       active = false;
@@ -58,5 +71,5 @@ export function useTransactions(): UseTransactions {
     debouncedSearch(value);
   };
 
-  return { transactions, results, query, onSearch };
+  return { transactions, results, query, onSearch, loading, error };
 }
