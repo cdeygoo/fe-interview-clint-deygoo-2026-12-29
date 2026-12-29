@@ -26,7 +26,7 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div className="app" aria-busy={loading}>
       <header className="app-header">
         <h1>Account Transactions</h1>
         <p className="account-meta">Account acct_8842 · USD</p>
@@ -60,7 +60,18 @@ export default function App() {
           `${results.length} of ${transactions.length} transactions`}
       </p>
 
-      {error && <p className="empty-state" role="alert">{error}</p>}
+      {error && (
+        <div className="empty-state" role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            className="close-button"
+            onClick={() => window.location.reload()}
+          >
+            Reload
+          </button>
+        </div>
+      )}
 
       {!loading && !error && (
         <div className="content">

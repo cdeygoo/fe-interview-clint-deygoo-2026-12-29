@@ -11,8 +11,12 @@ module.exports = function transactionsHarness() {
   let now = 0;
   let timerId = 0;
   let resolveFetch;
+  let rejectFetch;
   let view;
-  const pendingFetch = new Promise((resolve) => { resolveFetch = resolve; });
+  const pendingFetch = new Promise((resolve, reject) => {
+    resolveFetch = resolve;
+    rejectFetch = reject;
+  });
   const changed = (previous, deps) => !previous || deps.some((dep, i) => !Object.is(dep, previous.deps[i]));
   const react = {
     useState(initial) {
@@ -87,8 +91,14 @@ module.exports = function transactionsHarness() {
       for (let i = 0; i < 8; i++) await Promise.resolve();
       render();
     },
-    async failed() {
-      resolveFetch({ ok: false });
+    async failed(kind = 'http') {
+      if (kind === 'network') rejectFetch(new TypeError('Failed to fetch'));
+      else resolveFetch({
+        ok: kind !== 'http',
+        json: () => kind === 'http'
+          ? Promise.resolve([])
+          : Promise.reject(new SyntaxError('Invalid JSON')),
+      });
       for (let i = 0; i < 8; i++) await Promise.resolve();
       render();
     },
