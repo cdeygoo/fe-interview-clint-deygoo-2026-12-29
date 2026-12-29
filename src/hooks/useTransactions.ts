@@ -21,7 +21,7 @@ export interface UseTransactions {
 export function useTransactions(): UseTransactions {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Transaction[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -30,7 +30,6 @@ export function useTransactions(): UseTransactions {
       .then((data: Transaction[]) => {
         if (!active) return;
         setTransactions(data);
-        setResults(data);
       });
     return () => {
       active = false;
@@ -40,15 +39,18 @@ export function useTransactions(): UseTransactions {
   const debouncedSearch = useMemo(
     () =>
       debounce((q: string) => {
-        const term = q.trim().toLowerCase();
-        const next = term
-          ? transactions.filter((t) =>
-              t.description.toLowerCase().includes(term),
-            )
-          : transactions;
-        setResults(next);
+        setSearchTerm(q.trim().toLowerCase());
       }, 250),
-    [transactions],
+    [],
+  );
+
+  const results = useMemo(
+    () => searchTerm
+      ? transactions.filter((t) =>
+          t.description.toLowerCase().includes(searchTerm),
+        )
+      : transactions,
+    [transactions, searchTerm],
   );
 
   const onSearch = (value: string) => {
