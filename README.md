@@ -72,6 +72,32 @@ in how you actually work, so please **think out loud** as you go.
 
 ## Domain model
 
+### Search and filters
+
+Description search is case-insensitive, trims surrounding whitespace, and updates
+after 250 ms. Status and type each allow one selection, default to all values,
+and apply immediately. All active criteria must match. Filters affect the table
+and result count; the summary cards always describe the full account.
+
+For example, searching `united`, selecting `posted`, then selecting `refund`
+shows only `txn_1005` for $452.30. Changing status to `pending` shows no matches.
+Clear all immediately restores all 25 seed rows and cancels any queued search.
+A detail panel closes when its selected transaction stops matching.
+
+Run the hook regression suite with `node --test tests/*.test.cjs`. For browser
+coverage, start `../bin/run dev`, open the URL it prints in Playwright MCP, and
+run `browser_run_code_unsafe` with each filename:
+
+- `tests/transaction-filters.playwright.js`
+- `tests/transaction-states.playwright.js`
+
+These browser scripts use the current page's origin and require no additional
+packages. They assert actual counts, signed amounts, stable row identities,
+keyboard access, reset behavior, narrow-screen layout, loading/empty/error states,
+and zero console errors or uncaught exceptions.
+
+### Transaction fields
+
 Each transaction (`src/types.ts`):
 
 | Field              | Notes                                                                 |
